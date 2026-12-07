@@ -38,6 +38,14 @@ struct TimerView: View {
                 portraitTimerView
             }
         }
+        // Spotlight nabídne timer i při hledání klíčových slov (např. „tmr“).
+        // Aktivita se indexuje, dokud je obrazovka timeru zobrazená.
+        .userActivity("cz.daliborjanecek.GustavTimer.timer") { activity in
+            activity.title = "Gustav Timer"
+            activity.isEligibleForSearch = true
+            activity.isEligibleForPublicIndexing = false
+            activity.keywords = ["tmr", "timer", "gustav", "interval", "training"]
+        }
         .onAppear {
             setupViewModel()
         }

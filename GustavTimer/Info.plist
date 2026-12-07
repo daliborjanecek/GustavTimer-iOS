@@ -4,6 +4,10 @@
 <dict>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSUserActivityTypes</key>
+	<array>
+		<string>cz.daliborjanecek.GustavTimer.timer</string>
+	</array>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
