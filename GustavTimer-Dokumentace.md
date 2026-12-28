@@ -582,7 +582,10 @@ Nová obrazovka = nový `case` v `AppScreen`, větev v `navigationDestination(fo
 ## 12 · Hodnocení v App Store
 
 - `TimerViewModel` počítá dokončené timery v `@AppStorage("completedTimerCount")`.
-- Po každém **5.** dokončeném timeru (`completedTimerCount % AppConfig.reviewPromptInterval == 0`) se po 1,5 s zavolá `onReviewRequested` → SwiftUI `requestReview` (StoreKit nativní dialog hodnocení).
+- Po každém **5.** dokončeném timeru (`AppConfig.reviewPromptInterval`) se za 1,5 s nabídne otázka „Líbí se ti Gustav Timer?“. Pokud už běží další trénink, aplikace není aktivní nebo má otevřený jiný sheet či dotaz na načtení timeru, nabídku přeskočí.
+- **Ano** zavře otázku a po zavření požádá StoreKit o hodnocení. iOS rozhoduje o zobrazení, aplikace se výsledek nedozví.
+- **Ne** otevře soukromý formulář. Až po volbě Odeslat odejde zpráva (1–1 000 znaků Unicode) jako JSON `{"message":"…"}` na `POST /wp-json/gustav-timer/v1/feedback` (plugin Gustav od 1.9.0). Potvrzení vyžaduje HTTP 201 a `{"saved":true}`. Při chybě zůstane text ve formuláři. TelemetryDeck text nedostává.
+- **Teď ne** nebo zavření gestem dotaz ukončí.
 - Odkaz „Hodnotit" v Settings vede na `AppConfig.reviewURL` (přímo write-review).
 
 ---
@@ -604,7 +607,14 @@ Trychtýř: `timer.started` (`is_resume=false`) → `timer.completed`, nebo `tim
 | `timer.started` | Každé spuštění, i po pauze | *nastavení*, `input` (`button` / `tap` / `landscape_tap`), `is_resume`, `timer_origin` (`preset` / `favourite` / `link` / `custom`), u presetu `preset` |
 | `timer.completed` | Trénink doběhl | *nastavení*, `completed_count`, `timer_origin`, `preset`; `floatValue` = reálná doba od prvního startu včetně pauz (s). Navíc `TelemetryDeck.coreFeatureUsed("timer_completed")` |
 | `timer.stopped` | Rozběhnutý trénink skončil dřív, než doběhl | *nastavení*, `reason` (`reset` / `settings` / `link` / `app_closed`), `round`, `elapsed` (skupina), `progress_pct` (po 10 %, `loop`), `timer_origin`, `preset`; `floatValue` = odcvičené sekundy |
-| `review.requested` | Žádost o hodnocení (každý 5. dokončený trénink) | `completed_count` |
+| `feedback.prompt_shown` | Zobrazení otázky | `completed_count` |
+| `feedback.answered` | Odpověď | `completed_count`, `answer` (`yes` / `no`) |
+| `feedback.form_shown` | Zobrazení formuláře | `completed_count` |
+| `feedback.dismissed` | Zavření bez dokončení | `completed_count`, `step` (`question` / `form`) |
+| `feedback.sending` | Každý pokus o odeslání | `completed_count` |
+| `feedback.sent` | API potvrdilo uložení | `completed_count` |
+| `feedback.failed` | Neúspěšný pokus | `completed_count`, `reason` (`network` / `rejected` / `rate_limited` / `server`) |
+| `review.requested` | Volání StoreKitu po odpovědi Ano | `completed_count` |
 
 **Zavření aplikace:** rozběhnutý trénink se při startu, pauze a odchodu z popředí uloží (`InterruptedWorkoutStore`, klíč `interruptedWorkout`). Když aplikaci zavře uživatel nebo systém, pošle se `timer.stopped` s `reason=app_closed` při dalším spuštění (`WorkoutSessionTracker.reportInterrupted()`). Čas a verze signálu jsou proto z toho dalšího spuštění a postup je poslední uložený, bez času na pozadí. Kdo už aplikaci neotevře, konec neohlásí. Ve smyčce není `timer.stopped` vzdaný trénink, ale běžný konec.
 

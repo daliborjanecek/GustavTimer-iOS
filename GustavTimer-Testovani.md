@@ -229,6 +229,15 @@ Aplikace jede vždy z uložené konfigurace, síť jen na pozadí aktualizuje.
 
 ## 6 · Ostatní
 
+### Hodnocení a zpětná vazba
+
+- [ ] Po pátém dokončení počkej 1,5 s. Zkontroluj otázku v češtině i angličtině. Při okamžitém startu dalšího timeru se neukáže.
+- [ ] Ano zavře sheet a vyvolá `review.requested`. V TestFlight se dialog StoreKitu nezobrazuje.
+- [ ] Ne otevře formulář. Prázdný text, mezery a více než 1 000 znaků nelze odeslat.
+- [ ] Bez připojení zůstane text po chybě vyplněný. Po obnovení připojení ověř na testovacím API jediné uložení a poděkování.
+- [ ] Ověř v TelemetryDecku oba průchody i zavření gestem v obou krocích. Žádný signál nesmí obsahovat text zprávy.
+
+
 - [ ] Onboarding (čistá instalace).
 - [ ] Oblíbené: přidat, přejmenovat, smazat, přeřadit, prázdný stav.
 - [ ] Sdílení timeru (share sheet).

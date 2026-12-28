@@ -17,6 +17,7 @@ enum AppSheet: Identifiable {
     case settings
     case onboarding
     case whatsNew
+    case feedback
 
     var id: Self { self }
 }
@@ -25,18 +26,25 @@ struct ContentView: View {
     @Environment(\.modelContext) var context
     @Environment(\.scenePhase) private var scenePhase
     
+    @Environment(\.requestReview) private var requestReview
+    @State private var pendingReviewCount: Int?
     @State private var activeSheet: AppSheet?
     @AppStorage(AppPreferences.Key.lastOnboardingVersion) private var lastOnboardingVersion: Int = 0
 
     var body: some View {
         TimerView(activeSheet: $activeSheet)
-            .sheet(item: $activeSheet) { sheet in
+            .sheet(item: $activeSheet, onDismiss: requestPendingReview) { sheet in
                 switch sheet {
                 case .settings:
                     SettingsView(context: context)
                         // Na iPadu okno uprostřed obrazovky ve velikosti
                         // formuláře, na iPhonu se nic nemění.
                         .presentationSizing(.form)
+                case .feedback:
+                    AppFeedbackView { count in
+                        pendingReviewCount = count
+                    }
+                    .presentationDetents([.medium, .large])
                 case .onboarding, .whatsNew:
                     OnboardingView()
                 }
@@ -58,6 +66,15 @@ struct ContentView: View {
             }
     }
     
+    // StoreKit až po dokončení animace zavření otázky.
+    private func requestPendingReview() {
+        guard let count = pendingReviewCount else { return }
+        pendingReviewCount = nil
+        guard scenePhase == .active, activeSheet == nil else { return }
+        Analytics.send(.reviewRequested, parameters: ["completed_count": String(count)])
+        requestReview()
+    }
+
     private func initializeDataIfNeeded() {
         TimerData.mainTimer(in: context)
         FavouriteTimers.linkLegacySource(in: context)

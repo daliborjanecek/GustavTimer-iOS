@@ -7,7 +7,6 @@
 
 import SwiftUI
 import SwiftData
-import StoreKit
 import UIKit
 import Lottie
 import GustavUICore
@@ -16,7 +15,6 @@ import GustavUIAnimations
 struct TimerView: View {
     @Binding var activeSheet: AppSheet?
     @Environment(\.modelContext) var context
-    @Environment(\.requestReview) var requestReview
     @Environment(\.scenePhase) private var scenePhase
     @Query(sort: \TimerData.id, order: .reverse) private var timerData: [TimerData]
     @StateObject var viewModel = TimerViewModel()
@@ -72,6 +70,11 @@ struct TimerView: View {
             if current.isValidInterfaceOrientation {
                 orientation = current
             }
+        }
+        .onChange(of: viewModel.feedbackPromptPulse) { _, _ in
+            guard scenePhase == .active, activeSheet == nil,
+                  viewModel.pendingSharedLink == nil else { return }
+            activeSheet = .feedback
         }
         .onChange(of: viewModel.intervalPulse) { _, _ in
             feedbackIconAnimation = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
@@ -383,7 +386,6 @@ private extension TimerView {
     func setupViewModel() {
         // Callbacky dřív než `showWhatsNew`, které jeden z nich volá.
         viewModel.onPresentSheet = { present($0) }
-        viewModel.onReviewRequested = { requestReview() }
         viewModel.setModelContext(context)
         viewModel.showWhatsNew()
     }

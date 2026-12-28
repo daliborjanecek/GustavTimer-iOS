@@ -46,6 +46,13 @@ enum AnalyticsSignal: String {
     // Aplikace
     case externalLinkOpened = "link.opened"
     case whatsNewShown = "whatsnew.shown"
+    case feedbackPromptShown = "feedback.prompt_shown"
+    case feedbackAnswered = "feedback.answered"
+    case feedbackFormShown = "feedback.form_shown"
+    case feedbackDismissed = "feedback.dismissed"
+    case feedbackSending = "feedback.sending"
+    case feedbackSent = "feedback.sent"
+    case feedbackFailed = "feedback.failed"
     case reviewRequested = "review.requested"
 
     // Vzdálený obsah (API)

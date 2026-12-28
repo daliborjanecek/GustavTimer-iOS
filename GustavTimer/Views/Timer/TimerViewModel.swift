@@ -60,7 +60,7 @@ class TimerViewModel: ObservableObject {
     @AppStorage(AppPreferences.Key.whatsNewVersion) var whatsNewVersion: Int = 0
 
     // MARK: - Review prompt
-    var onReviewRequested: (() -> Void)?
+    @Published private(set) var feedbackPromptPulse = 0
 
     // MARK: - Soukromé vlastnosti
     private var modelContext: ModelContext?
@@ -229,11 +229,11 @@ class TimerViewModel: ObservableObject {
         }
 
         guard completedTimerCount % AppConfig.reviewPromptInterval == 0 else { return }
-        Analytics.send(.reviewRequested, parameters: [
-            "completed_count": String(completedTimerCount)
-        ])
+        let count = completedTimerCount
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
-            self?.onReviewRequested?()
+            guard let self, self.completedTimerCount == count,
+                  !self.isTimerRunning, !self.isCountingDown else { return }
+            self.feedbackPromptPulse += 1
         }
     }
 
