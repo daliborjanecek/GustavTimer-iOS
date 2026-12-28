@@ -231,6 +231,9 @@ Aplikace jede vždy z uložené konfigurace, síť jen na pozadí aktualizuje.
 
 ### Hodnocení a zpětná vazba
 
+- [ ] V API nastav cíl Hodnocení aplikace pro odkaz i banner typu app. Po synchronizaci musí oba otevřít stejnou otázku i před prvním tréninkem. Sleduj `source=settings` a `source=banner`.
+- [ ] Zkus `xcrun simctl openurl booted 'gustavtimerapp://settings/review'` a ověř `source=external`. Opakované otevření při psaní zprávy nesmí smazat text. Automatické otevření má `source=automatic`.
+
 - [ ] Po pátém dokončení počkej 1,5 s. Zkontroluj otázku v češtině i angličtině. Při okamžitém startu dalšího timeru se neukáže.
 - [ ] Ano zavře sheet a vyvolá `review.requested`. V TestFlight se dialog StoreKitu nezobrazuje.
 - [ ] Ne otevře formulář. Prázdný text, mezery a více než 1 000 znaků nelze odeslat.

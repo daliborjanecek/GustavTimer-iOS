@@ -257,16 +257,19 @@ class TimerViewModel: ObservableObject {
     /// i Universal Link `https://gustavtraining.com/t?...`. Rozpoznání i normalizaci
     /// dělá `SharedTimerLink.route`, takže existuje jediná parsovací cesta.
     ///
-    /// - Parameter fromApp: odkaz otevřený z obsahu aplikace (banner) přes
-    ///   `AppLinkRouter`, ne zvenku. Nepočítá se jako akvizice.
-    func handleDeepLink(url: URL, fromApp: Bool = false) {
+    /// Odkazy z nastavení a bannerů se nepočítají jako akvizice.
+    func handleDeepLink(url: URL, source: PresentationSource = .external) {
         switch SharedTimerLink.route(url: url) {
         case .whatsNew:
             onPresentSheet?(.whatsNew)
+        case .screen(.review):
+            // Vlastní sheet stejně jako po dokončení tréninku.
+            onPresentSheet?(.feedback(source))
         case .screen(let screen):
             // Nastavení otevře TimerView, obrazovku v něm SettingsView.
             AppNavigator.shared.open(screen)
         case .sharedTimer(let items):
+            let fromApp = source != .external
             guard let link = SharedTimerLink.parse(items: items, limits: AppConfig.sharedLinkLimits) else {
                 // Odkaz bez platného intervalu – timer se nemění, není se na co ptát.
                 Analytics.linkOpened(url: url, items: items, link: nil, fromApp: fromApp, outcome: .invalid)

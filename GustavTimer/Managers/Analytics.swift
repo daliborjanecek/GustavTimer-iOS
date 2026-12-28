@@ -107,6 +107,12 @@ enum TimerSelectionScreen: String {
     case settings
 }
 
+extension PresentationSource {
+    func feedbackParameters(count: Int) -> [String: String] {
+        ["completed_count": String(count), "source": rawValue]
+    }
+}
+
 enum Analytics {
 
     // MARK: - Odeslání

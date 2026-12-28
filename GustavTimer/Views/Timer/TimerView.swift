@@ -74,7 +74,7 @@ struct TimerView: View {
         .onChange(of: viewModel.feedbackPromptPulse) { _, _ in
             guard scenePhase == .active, activeSheet == nil,
                   viewModel.pendingSharedLink == nil else { return }
-            activeSheet = .feedback
+            activeSheet = .feedback(.automatic)
         }
         .onChange(of: viewModel.intervalPulse) { _, _ in
             feedbackIconAnimation = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
@@ -99,9 +99,8 @@ struct TimerView: View {
             viewModel.handleDeepLink(url: url)
         }
         .onReceive(NotificationCenter.default.publisher(for: AppLinkRouter.internalLinkNotification)) { notification in
-            // Odkaz na timer z banneru v nastavení – viz AppLinkRouter.
-            guard let url = notification.object as? URL else { return }
-            viewModel.handleDeepLink(url: url, fromApp: true)
+            guard let link = notification.object as? AppLinkRouter.InternalLink else { return }
+            viewModel.handleDeepLink(url: link.url, source: link.source)
         }
         .onChange(of: viewModel.pendingSharedLink?.id) { _, id in
             // Timer z externího odkazu se načte až po potvrzení.
@@ -352,6 +351,8 @@ private extension TimerView {
     /// Prezentace sheetu. Když už nějaký běží, musí se nejdřív doopravdy zavřít,
     /// jinak SwiftUI ten nový neukáže.
     func present(_ sheet: AppSheet) {
+        // Opakovaný odkaz nesmí zahodit rozepsanou zprávu.
+        if case .feedback = sheet, case .feedback? = activeSheet { return }
         guard activeSheet != nil, activeSheet != sheet else {
             activeSheet = sheet
             return

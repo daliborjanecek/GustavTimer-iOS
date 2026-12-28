@@ -3,6 +3,24 @@ import Testing
 @testable import GustavTimer
 
 struct AppFeedbackTests {
+    @MainActor
+    @Test func reviewLinkPreservesSource() throws {
+        let url = try #require(URL(string: "gustavtimerapp://settings/review"))
+        let model = TimerViewModel()
+        var sheets: [AppSheet] = []
+        model.onPresentSheet = { sheets.append($0) }
+        model.handleDeepLink(url: url, source: .settings)
+        model.handleDeepLink(url: url, source: .banner)
+        model.handleDeepLink(url: url)
+        #expect(sheets == [.feedback(.settings), .feedback(.banner), .feedback(.external)])
+    }
+
+    @Test func feedbackEventsIdentifySource() {
+        for source in [PresentationSource.automatic, .settings, .banner, .external] {
+            #expect(source.feedbackParameters(count: 5) == ["completed_count": "5", "source": source.rawValue])
+        }
+    }
+
     @Test func validatesUnicodeLengthAfterTrimming() {
         #expect(AppFeedback("  \n\t") == nil)
         let limit = String(repeating: "🏃", count: 1000)

@@ -13,11 +13,11 @@ import TelemetryDeck
 /// Modály nad timerem. SwiftUI umí na jednom view prezentovat jen jeden sheet
 /// naráz, takže je držíme v jediném stavu – dřív se onboarding a „co je nového“
 /// přetahovaly o prezentaci a po zavření prvního naskočil druhý.
-enum AppSheet: Identifiable {
+enum AppSheet: Identifiable, Hashable {
     case settings
     case onboarding
     case whatsNew
-    case feedback
+    case feedback(PresentationSource)
 
     var id: Self { self }
 }
@@ -27,7 +27,7 @@ struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
     
     @Environment(\.requestReview) private var requestReview
-    @State private var pendingReviewCount: Int?
+    @State private var pendingReview: (count: Int, source: PresentationSource)?
     @State private var activeSheet: AppSheet?
     @AppStorage(AppPreferences.Key.lastOnboardingVersion) private var lastOnboardingVersion: Int = 0
 
@@ -40,9 +40,9 @@ struct ContentView: View {
                         // Na iPadu okno uprostřed obrazovky ve velikosti
                         // formuláře, na iPhonu se nic nemění.
                         .presentationSizing(.form)
-                case .feedback:
-                    AppFeedbackView { count in
-                        pendingReviewCount = count
+                case .feedback(let source):
+                    AppFeedbackView(source: source) { count in
+                        pendingReview = (count, source)
                     }
                     .presentationDetents([.medium, .large])
                 case .onboarding, .whatsNew:
@@ -68,10 +68,10 @@ struct ContentView: View {
     
     // StoreKit až po dokončení animace zavření otázky.
     private func requestPendingReview() {
-        guard let count = pendingReviewCount else { return }
-        pendingReviewCount = nil
+        guard let review = pendingReview else { return }
+        pendingReview = nil
         guard scenePhase == .active, activeSheet == nil else { return }
-        Analytics.send(.reviewRequested, parameters: ["completed_count": String(count)])
+        Analytics.send(.reviewRequested, parameters: review.source.feedbackParameters(count: review.count))
         requestReview()
     }
 

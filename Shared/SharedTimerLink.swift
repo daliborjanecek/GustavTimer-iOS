@@ -250,6 +250,8 @@ extension SharedTimerLink {
 enum AppScreen: String, CaseIterable, Hashable {
     /// Výběr pozadí timeru.
     case background
+    /// Otázka spokojenosti a zpětná vazba.
+    case review
 
     /// `"/background"`, `"background/"` → `.background`. Víc úrovní cesty
     /// ani neznámý název nepřijme.

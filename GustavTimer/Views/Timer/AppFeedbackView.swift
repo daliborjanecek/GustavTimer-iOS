@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct AppFeedbackView: View {
+    let source: PresentationSource
     let onReview: (Int) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -132,8 +133,7 @@ struct AppFeedbackView: View {
     }
 
     private func track(_ signal: AnalyticsSignal, _ parameters: [String: String] = [:]) {
-        var values = parameters
-        values["completed_count"] = String(completedCount)
-        Analytics.send(signal, parameters: values)
+        let common = source.feedbackParameters(count: completedCount)
+        Analytics.send(signal, parameters: common.merging(parameters) { current, _ in current })
     }
 }

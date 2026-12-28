@@ -549,17 +549,21 @@ gustavtimerapp://timer?60&30&60&30                (minimalistický → Kolo 1..4
 gustavtimerapp://timer?Sprint=20&Rest=10          (smyčka, rounds chybí → -1)
 gustavtimerapp://whatsnew
 gustavtimerapp://settings/background              (otevře nastavení → Výběr pozadí)
+gustavtimerapp://settings/review                  (otevře otázku spokojenosti)
 ```
 
 ### Odkazy na obrazovky
 
-`gustavtimerapp://settings/<obrazovka>` otevře nastavení a v něm obrazovku z výčtu `AppScreen` (`Shared/SharedTimerLink.swift`). Teď jen `background` (Výběr pozadí). Funguje z banneru i zvenku (Safari, Poznámky, push).
+`gustavtimerapp://settings/<obrazovka>` rozpozná cíle z výčtu `AppScreen` (`Shared/SharedTimerLink.swift`). Funguje z odkazu v nastavení, z banneru i zvenku.
+
+- `review` otevře rovnou stejný sheet jako po tréninku (sekce 12). Počet dokončených tréninků se nemění. V administraci Gustav → Odkazy vyber **Cíl odkazu → Hodnocení aplikace**, u banneru vyber typ `app` a stejnou obrazovku.
+- `background` otevře Výběr pozadí v nastavení. Postup je následující.
 
 1. `SharedTimerLink.route` → `.screen(AppScreen)`, `TimerViewModel.handleDeepLink` → `AppNavigator.shared.open(screen)`.
 2. `TimerView` na požadavek otevře sheet nastavení (když už otevřený není). Samotné otevření běžící timer nezastaví, stejně jako ruční otevření. Zastaví ho až úprava, která mění průběh (název, intervaly nebo kola – `TimerSettings.matchesProgram`, viz `TimerViewModel.settingsEdited`); zvuk, haptika, tikání a odpočet se převezmou bez zásahu do běžícího tréninku. Po zavření se timer resetuje jen tehdy, když se průběh změnil (`settingsClosed`).
 3. `SettingsView` si požadavek převezme (`AppNavigator.consume()`) při zobrazení nebo hned, když je otevřené, a nastaví `NavigationStack(path:)` na `[screen]`. Zpět vede do kořene nastavení.
 
-Nová obrazovka = nový `case` v `AppScreen`, větev v `navigationDestination(for: AppScreen.self)` v `SettingsView` a položka v `gtimer_app_screens()` v pluginu webu. Neznámá obrazovka (odkaz pro novější verzi) se bere jako cizí odkaz.
+Nová obrazovka = nový `case` v `AppScreen`, obsluha v `TimerViewModel` nebo v navigaci `SettingsView` a položka v `gtimer_app_screens()` v pluginu webu. Neznámá obrazovka (odkaz pro novější verzi) se bere jako cizí odkaz.
 
 > [!tip] Sdílení
 > **ShareLink** generuje přesně takové URL na třech místech: v toolbaru `SettingsView` (právě rozdělaný timer) a swipem na řádku oblíbeného či presetu ve `FavouritesView`. Limity drží `AppConfig.sharedLinkLimits`. Odkaz na timer se nenačte hned – zvenku (Universal Link, `gustavtimerapp://timer`) ani z banneru v aplikaci: aplikace se nejdřív zeptá alertem „Načíst timer?“ s názvem a popisem timeru (`SharedTimerLink.summary`, např. `Work 0:40 · Rest 0:20 · 4×`). Čekající odkaz drží `TimerViewModel.pendingSharedLink`, alert ukazuje `SharedLinkPrompt` (`AppLinkRouter.swift`) jako UIKit alert nad nejvrchnějším view controllerem, takže se objeví i nad otevřeným nastavením. Po **Načíst** se timer nahraje a otevře se nastavení, po **Zrušit** se nic nezmění (běžící trénink běží dál). Odkaz bez platného intervalu se na nic neptá. Dřívější hlášku „Nový timer nastaven“ po načtení nahradilo tohle potvrzení.
@@ -607,14 +611,16 @@ Trychtýř: `timer.started` (`is_resume=false`) → `timer.completed`, nebo `tim
 | `timer.started` | Každé spuštění, i po pauze | *nastavení*, `input` (`button` / `tap` / `landscape_tap`), `is_resume`, `timer_origin` (`preset` / `favourite` / `link` / `custom`), u presetu `preset` |
 | `timer.completed` | Trénink doběhl | *nastavení*, `completed_count`, `timer_origin`, `preset`; `floatValue` = reálná doba od prvního startu včetně pauz (s). Navíc `TelemetryDeck.coreFeatureUsed("timer_completed")` |
 | `timer.stopped` | Rozběhnutý trénink skončil dřív, než doběhl | *nastavení*, `reason` (`reset` / `settings` / `link` / `app_closed`), `round`, `elapsed` (skupina), `progress_pct` (po 10 %, `loop`), `timer_origin`, `preset`; `floatValue` = odcvičené sekundy |
-| `feedback.prompt_shown` | Zobrazení otázky | `completed_count` |
-| `feedback.answered` | Odpověď | `completed_count`, `answer` (`yes` / `no`) |
-| `feedback.form_shown` | Zobrazení formuláře | `completed_count` |
-| `feedback.dismissed` | Zavření bez dokončení | `completed_count`, `step` (`question` / `form`) |
-| `feedback.sending` | Každý pokus o odeslání | `completed_count` |
-| `feedback.sent` | API potvrdilo uložení | `completed_count` |
-| `feedback.failed` | Neúspěšný pokus | `completed_count`, `reason` (`network` / `rejected` / `rate_limited` / `server`) |
-| `review.requested` | Volání StoreKitu po odpovědi Ano | `completed_count` |
+| `feedback.prompt_shown` | Zobrazení otázky | `source`, `completed_count` |
+| `feedback.answered` | Odpověď | `source`, `completed_count`, `answer` (`yes` / `no`) |
+| `feedback.form_shown` | Zobrazení formuláře | `source`, `completed_count` |
+| `feedback.dismissed` | Zavření bez dokončení | `source`, `completed_count`, `step` (`question` / `form`) |
+| `feedback.sending` | Každý pokus o odeslání | `source`, `completed_count` |
+| `feedback.sent` | API potvrdilo uložení | `source`, `completed_count` |
+| `feedback.failed` | Neúspěšný pokus | `source`, `completed_count`, `reason` (`network` / `rejected` / `rate_limited` / `server`) |
+| `review.requested` | Volání StoreKitu po odpovědi Ano | `source`, `completed_count` |
+
+U hodnocení a zpětné vazby má `source` po celý průchod stejnou hodnotu. `automatic` značí dokončení tréninku, `settings` odkaz v sekci Více, `banner` klepnutí na banner a `external` příchod zvenku.
 
 **Zavření aplikace:** rozběhnutý trénink se při startu, pauze a odchodu z popředí uloží (`InterruptedWorkoutStore`, klíč `interruptedWorkout`). Když aplikaci zavře uživatel nebo systém, pošle se `timer.stopped` s `reason=app_closed` při dalším spuštění (`WorkoutSessionTracker.reportInterrupted()`). Čas a verze signálu jsou proto z toho dalšího spuštění a postup je poslední uložený, bez času na pozadí. Kdo už aplikaci neotevře, konec neohlásí. Ve smyčce není `timer.stopped` vzdaný trénink, ale běžný konec.
 

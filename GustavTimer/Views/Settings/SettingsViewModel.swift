@@ -190,6 +190,6 @@ final class SettingsViewModel: ObservableObject {
     @MainActor
     func open(_ link: RemoteLink) {
         Analytics.send(.externalLinkOpened, parameters: Analytics.remoteLinkOpenedParameters(id: link.id, name: link.label))
-        AppLinkRouter.open(link.url)
+        AppLinkRouter.open(link.url, source: .settings)
     }
 }
