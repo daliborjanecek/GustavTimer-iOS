@@ -201,6 +201,7 @@ extension SharedTimerLink {
         case whatsNew
         /// Obrazovka v nastavení, např. `gustavtimerapp://settings/background`.
         case screen(AppScreen)
+        case survey(Int)
     }
 
     /// Rozpozná příchozí URL. Vrací `nil` pro cokoliv, co aplikaci nepatří.
@@ -218,6 +219,12 @@ extension SharedTimerLink {
                 return .whatsNew
             case customTimerHost:
                 return .sharedTimer(items: components.queryItems ?? [])
+            case "survey":
+                let path = components.path.dropFirst()
+                guard components.path.hasPrefix("/"), !path.isEmpty,
+                      path.allSatisfy({ $0.isASCII && $0.isNumber }),
+                      let id = Int(path), id > 0 else { return nil }
+                return .survey(id)
             case customSettingsHost:
                 // Neznámá obrazovka (odkaz pro novější verzi) = cizí odkaz.
                 return AppScreen(path: components.path).map(Route.screen)
@@ -250,6 +257,9 @@ extension SharedTimerLink {
 enum AppScreen: String, CaseIterable, Hashable {
     /// Výběr pozadí timeru.
     case background
+    /// Přímý odkaz na psaní recenze v App Storu.
+    case review
+    case feedback
 
     /// `"/background"`, `"background/"` → `.background`. Víc úrovní cesty
     /// ani neznámý název nepřijme.

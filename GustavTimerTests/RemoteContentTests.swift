@@ -173,6 +173,7 @@ func bannerWithUnknownAppScreenIsNotSupported() throws {
     }
 
     #expect(try banner("gustavtimerapp://settings/background").isSupported)
+    #expect(try banner("gustavtimerapp://settings/review").isSupported)
     #expect(try banner("https://gustavtraining.com/t?Work=30").isSupported)
     #expect(try banner("https://apps.apple.com/app/id123").isSupported)
     // Obrazovka z novější verze administrace – klepnutí by nic neudělalo.
@@ -478,6 +479,7 @@ func onlySafeLinksCanBeOpened() throws {
     let banner = RemoteBanner(id: "b", imageUrl: try url("https://www.gustavtraining.com/b.jpg"),
                               url: try url("tel:123"), type: .web)
     #expect(!banner.isSupported)
+    #expect(RemoteLink(id: "review", label: "Rate", url: try url("gustavtimerapp://settings/review")).isSupported)
     #expect(!RemoteLink(id: "l", label: "SMS", url: try url("sms:123")).isSupported)
     #expect(RemoteLink(id: "l", label: "Web", url: try url("https://www.gustavtraining.com/")).isSupported)
 }

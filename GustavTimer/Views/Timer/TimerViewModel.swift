@@ -60,7 +60,8 @@ class TimerViewModel: ObservableObject {
     @AppStorage(AppPreferences.Key.whatsNewVersion) var whatsNewVersion: Int = 0
 
     // MARK: - Review prompt
-    var onReviewRequested: (() -> Void)?
+    @Published private(set) var postWorkoutCount = 0
+    var onOpenReviewLink: ((PresentationSource) -> Void)?
 
     // MARK: - Soukromé vlastnosti
     private var modelContext: ModelContext?
@@ -228,12 +229,11 @@ class TimerViewModel: ObservableObject {
             TelemetryDeck.coreFeatureUsed(featureName: "timer_completed")
         }
 
-        guard completedTimerCount % AppConfig.reviewPromptInterval == 0 else { return }
-        Analytics.send(.reviewRequested, parameters: [
-            "completed_count": String(completedTimerCount)
-        ])
+        let count = completedTimerCount
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
-            self?.onReviewRequested?()
+            guard let self, self.completedTimerCount == count,
+                  !self.isTimerRunning, !self.isCountingDown else { return }
+            self.postWorkoutCount = count
         }
     }
 
@@ -257,16 +257,22 @@ class TimerViewModel: ObservableObject {
     /// i Universal Link `https://gustavtraining.com/t?...`. Rozpoznání i normalizaci
     /// dělá `SharedTimerLink.route`, takže existuje jediná parsovací cesta.
     ///
-    /// - Parameter fromApp: odkaz otevřený z obsahu aplikace (banner) přes
-    ///   `AppLinkRouter`, ne zvenku. Nepočítá se jako akvizice.
-    func handleDeepLink(url: URL, fromApp: Bool = false) {
+    /// Odkazy z nastavení a bannerů se nepočítají jako akvizice.
+    func handleDeepLink(url: URL, source: PresentationSource = .external) {
         switch SharedTimerLink.route(url: url) {
         case .whatsNew:
             onPresentSheet?(.whatsNew)
+        case .screen(.review):
+            onOpenReviewLink?(source)
+        case .screen(.feedback):
+            onPresentSheet?(.feedback(source))
+        case .survey(let id):
+            onPresentSheet?(.survey(id, source, nil))
         case .screen(let screen):
             // Nastavení otevře TimerView, obrazovku v něm SettingsView.
             AppNavigator.shared.open(screen)
         case .sharedTimer(let items):
+            let fromApp = source != .external
             guard let link = SharedTimerLink.parse(items: items, limits: AppConfig.sharedLinkLimits) else {
                 // Odkaz bez platného intervalu – timer se nemění, není se na co ptát.
                 Analytics.linkOpened(url: url, items: items, link: nil, fromApp: fromApp, outcome: .invalid)

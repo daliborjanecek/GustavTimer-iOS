@@ -28,6 +28,8 @@
 		CF21843B29F0525E0060706C /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = CF21843A29F0525E0060706C /* Preview Assets.xcassets */; };
 		CF21844229F0528C0060706C /* TimerViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF21844129F0528C0060706C /* TimerViewModel.swift */; };
 		CF2222D02E353EA600A90265 /* TimerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF2222CF2E353EA300A90265 /* TimerView.swift */; };
+		4D47ED544D9D4D5D9BED1126 /* AppFeedbackView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21EE23D5849A4091BE69F602 /* AppFeedbackView.swift */; };
+		0DA36C01CA354A5FA7CAD761 /* SurveyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47D5BF3CB72A447BA7273BAD /* SurveyView.swift */; };
 		CF2222DA2E355A8200A90265 /* TimerData.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF2222D92E355A8000A90265 /* TimerData.swift */; };
 		CF228F502E7C52B9000DEF21 /* AppPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF228F4F2E7C52B5000DEF21 /* AppPreferences.swift */; };
 		CF23E75253550358AA464146 /* PreviewData.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF4C23E75253550358AA4641 /* PreviewData.swift */; };
@@ -61,7 +63,11 @@
 		CFA10B042FB0C00100000004 /* SettingsMigration.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFA10B032FB0C00100000003 /* SettingsMigration.swift */; };
 		CFA10C022FB2D00100000002 /* TimerShareSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFA10C012FB2D00100000001 /* TimerShareSheet.swift */; };
 		CFA10D022FB3E00100000002 /* Analytics.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFA10D012FB3E00100000001 /* Analytics.swift */; };
+		FCA25B08118749F5AE9545DD /* AppFeedback.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35A32D283C5543A9BE62B102 /* AppFeedback.swift */; };
+		14675E5EE6B741C19967592F /* Survey.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCEB64EF07ED43809CC07D3C /* Survey.swift */; };
 		CFA10D042FB3E00100000004 /* AnalyticsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFA10D032FB3E00100000003 /* AnalyticsTests.swift */; };
+		3AEC5EDF3181464B95591E26 /* AppFeedbackTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 290E6BE0EA2D418D9B078CA9 /* AppFeedbackTests.swift */; };
+		E15C9CBD83684908883E4A53 /* SurveyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF2EE9BC32B840F08FAF63AF /* SurveyTests.swift */; };
 		CFA10E022FB4F00100000002 /* RemoteContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFA10E012FB4F00100000001 /* RemoteContent.swift */; };
 		CFA10E042FB4F00100000004 /* RemoteContentManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFA10E032FB4F00100000003 /* RemoteContentManager.swift */; };
 		CFA10E062FB4F00100000006 /* SettingsBannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFA10E052FB4F00100000005 /* SettingsBannerView.swift */; };
@@ -125,6 +131,8 @@
 		CF21843A29F0525E0060706C /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		CF21844129F0528C0060706C /* TimerViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerViewModel.swift; sourceTree = "<group>"; };
 		CF2222CF2E353EA300A90265 /* TimerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerView.swift; sourceTree = "<group>"; };
+		21EE23D5849A4091BE69F602 /* AppFeedbackView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppFeedbackView.swift; sourceTree = "<group>"; };
+		47D5BF3CB72A447BA7273BAD /* SurveyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurveyView.swift; sourceTree = "<group>"; };
 		CF2222D92E355A8000A90265 /* TimerData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerData.swift; sourceTree = "<group>"; };
 		CF228F4F2E7C52B5000DEF21 /* AppPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppPreferences.swift; sourceTree = "<group>"; };
 		CF279C4B2C31A8940084C43F /* SoundManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoundManager.swift; sourceTree = "<group>"; };
@@ -161,7 +169,11 @@
 		CFA10B032FB0C00100000003 /* SettingsMigration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsMigration.swift; sourceTree = "<group>"; };
 		CFA10C012FB2D00100000001 /* TimerShareSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerShareSheet.swift; sourceTree = "<group>"; };
 		CFA10D012FB3E00100000001 /* Analytics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Analytics.swift; sourceTree = "<group>"; };
+		35A32D283C5543A9BE62B102 /* AppFeedback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppFeedback.swift; sourceTree = "<group>"; };
+		BCEB64EF07ED43809CC07D3C /* Survey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Survey.swift; sourceTree = "<group>"; };
 		CFA10D032FB3E00100000003 /* AnalyticsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsTests.swift; sourceTree = "<group>"; };
+		290E6BE0EA2D418D9B078CA9 /* AppFeedbackTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppFeedbackTests.swift; sourceTree = "<group>"; };
+		BF2EE9BC32B840F08FAF63AF /* SurveyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurveyTests.swift; sourceTree = "<group>"; };
 		CFA10E012FB4F00100000001 /* RemoteContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteContent.swift; sourceTree = "<group>"; };
 		CFA10E032FB4F00100000003 /* RemoteContentManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteContentManager.swift; sourceTree = "<group>"; };
 		CFA10E052FB4F00100000005 /* SettingsBannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsBannerView.swift; sourceTree = "<group>"; };
@@ -276,6 +288,8 @@
 				CF2222D62E354A3300A90265 /* SubViews */,
 				CF21844129F0528C0060706C /* TimerViewModel.swift */,
 				CF2222CF2E353EA300A90265 /* TimerView.swift */,
+				21EE23D5849A4091BE69F602 /* AppFeedbackView.swift */,
+				47D5BF3CB72A447BA7273BAD /* SurveyView.swift */,
 			);
 			path = Timer;
 			sourceTree = "<group>";
@@ -368,6 +382,8 @@
 				CF374FF2336CDC5F9F38F74C /* TimerFeedbackPlayer.swift */,
 				CFA10C012FB2D00100000001 /* TimerShareSheet.swift */,
 				CFA10D012FB3E00100000001 /* Analytics.swift */,
+				35A32D283C5543A9BE62B102 /* AppFeedback.swift */,
+				BCEB64EF07ED43809CC07D3C /* Survey.swift */,
 				CFA10E092FB4F00100000009 /* AppLinkRouter.swift */,
 			);
 			path = Managers;
@@ -378,6 +394,8 @@
 			children = (
 				CFA10A042FA9B00100000004 /* SharedTimerLinkTests.swift */,
 				CFA10D032FB3E00100000003 /* AnalyticsTests.swift */,
+				290E6BE0EA2D418D9B078CA9 /* AppFeedbackTests.swift */,
+				BF2EE9BC32B840F08FAF63AF /* SurveyTests.swift */,
 				CF10D05B2E733A1000F84454 /* FavouriteTimersTests.swift */,
 				CF3DA8ED8610C124C99106A8 /* WorkoutSessionTrackerTests.swift */,
 				CF36F1C6EB3FE0B1ED95CC60 /* TimerEditingTests.swift */,
@@ -612,6 +630,8 @@
 				CFF207D62E6CA9BA00D0C369 /* FavouritesEmptyView.swift in Sources */,
 				CFF3BAEB2EFD7D7D0069C610 /* OnboardingView.swift in Sources */,
 				CF2222D02E353EA600A90265 /* TimerView.swift in Sources */,
+				4D47ED544D9D4D5D9BED1126 /* AppFeedbackView.swift in Sources */,
+				0DA36C01CA354A5FA7CAD761 /* SurveyView.swift in Sources */,
 				CF21843429F052590060706C /* GustavTimerApp.swift in Sources */,
 				CF4DB2832F09511B007D5692 /* String+Extension.swift in Sources */,
 				CF52F0F62EC3B611002CA453 /* SettingsSection.swift in Sources */,
@@ -622,6 +642,8 @@
 				CF4FF2336CDC5F9F38F74CB6 /* TimerFeedbackPlayer.swift in Sources */,
 				CFA10C022FB2D00100000002 /* TimerShareSheet.swift in Sources */,
 				CFA10D022FB3E00100000002 /* Analytics.swift in Sources */,
+				FCA25B08118749F5AE9545DD /* AppFeedback.swift in Sources */,
+				14675E5EE6B741C19967592F /* Survey.swift in Sources */,
 				CFA10E022FB4F00100000002 /* RemoteContent.swift in Sources */,
 				CFA10E042FB4F00100000004 /* RemoteContentManager.swift in Sources */,
 				CFA10E062FB4F00100000006 /* SettingsBannerView.swift in Sources */,
@@ -641,6 +663,8 @@
 			files = (
 				CFA10A052FA9B00100000005 /* SharedTimerLinkTests.swift in Sources */,
 				CFA10D042FB3E00100000004 /* AnalyticsTests.swift in Sources */,
+				3AEC5EDF3181464B95591E26 /* AppFeedbackTests.swift in Sources */,
+				E15C9CBD83684908883E4A53 /* SurveyTests.swift in Sources */,
 				CF10D05C2E733A1000F84454 /* FavouriteTimersTests.swift in Sources */,
 				CFA8ED8610C124C99106A8B3 /* WorkoutSessionTrackerTests.swift in Sources */,
 				CFF1C6EB3FE0B1ED95CC60BB /* TimerEditingTests.swift in Sources */,

@@ -17,15 +17,26 @@
 import UIKit
 import Combine
 
-enum AppLinkRouter {
+/// Zdroj otevření obrazovky. Při přechodu mezi sheety se nemění.
+enum PresentationSource: String {
+    case automatic, settings, banner, external
+}
 
-    /// Notifikace s URL (`object`) pro `TimerView`, který drží view model.
+enum AppLinkRouter {
+    struct InternalLink {
+        let url: URL
+        let source: PresentationSource
+    }
+
+
+    /// Notifikace s odkazem a jeho zdrojem (`object`) pro `TimerView`, který drží view model.
     static let internalLinkNotification = Notification.Name("AppLinkRouter.internalLink")
 
     @MainActor
-    static func open(_ url: URL) {
+    static func open(_ url: URL, source: PresentationSource) {
         if SharedTimerLink.route(url: url) != nil {
-            NotificationCenter.default.post(name: internalLinkNotification, object: url)
+            let link = InternalLink(url: url, source: source)
+            NotificationCenter.default.post(name: internalLinkNotification, object: link)
         } else {
             UIApplication.shared.open(url)
         }

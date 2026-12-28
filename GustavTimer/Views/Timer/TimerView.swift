@@ -6,8 +6,8 @@
 //
 
 import SwiftUI
-import SwiftData
 import StoreKit
+import SwiftData
 import UIKit
 import Lottie
 import GustavUICore
@@ -15,8 +15,9 @@ import GustavUIAnimations
 
 struct TimerView: View {
     @Binding var activeSheet: AppSheet?
+    @Environment(\.requestReview) private var requestReview
+    @Environment(\.openURL) private var openURL
     @Environment(\.modelContext) var context
-    @Environment(\.requestReview) var requestReview
     @Environment(\.scenePhase) private var scenePhase
     @Query(sort: \TimerData.id, order: .reverse) private var timerData: [TimerData]
     @StateObject var viewModel = TimerViewModel()
@@ -73,6 +74,9 @@ struct TimerView: View {
                 orientation = current
             }
         }
+        .onChange(of: viewModel.postWorkoutCount) { _, count in
+            afterWorkout(count)
+        }
         .onChange(of: viewModel.intervalPulse) { _, _ in
             feedbackIconAnimation = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
         }
@@ -96,9 +100,8 @@ struct TimerView: View {
             viewModel.handleDeepLink(url: url)
         }
         .onReceive(NotificationCenter.default.publisher(for: AppLinkRouter.internalLinkNotification)) { notification in
-            // Odkaz na timer z banneru v nastavení – viz AppLinkRouter.
-            guard let url = notification.object as? URL else { return }
-            viewModel.handleDeepLink(url: url, fromApp: true)
+            guard let link = notification.object as? AppLinkRouter.InternalLink else { return }
+            viewModel.handleDeepLink(url: link.url, source: link.source)
         }
         .onChange(of: viewModel.pendingSharedLink?.id) { _, id in
             // Timer z externího odkazu se načte až po potvrzení.
@@ -349,6 +352,9 @@ private extension TimerView {
     /// Prezentace sheetu. Když už nějaký běží, musí se nejdřív doopravdy zavřít,
     /// jinak SwiftUI ten nový neukáže.
     func present(_ sheet: AppSheet) {
+        // Opakovaný odkaz nesmí zahodit rozepsanou zprávu.
+        if case .feedback? = activeSheet { return }
+        if case .survey? = activeSheet { return }
         guard activeSheet != nil, activeSheet != sheet else {
             activeSheet = sheet
             return
@@ -380,10 +386,40 @@ private extension TimerView {
         viewModel.skipLap()
     }
 
+    func afterWorkout(_ count: Int) {
+        guard scenePhase == .active, activeSheet == nil, viewModel.pendingSharedLink == nil else { return }
+        if count.isMultiple(of: AppConfig.reviewPromptInterval) {
+            Analytics.send(.reviewRequested, parameters: ["completed_count": String(count)])
+            requestReview()
+            return
+        }
+
+        let now = Date()
+        let history = SurveyHistory()
+        let manager = RemoteContentManager.shared
+        guard let offer = manager.config?.surveys.first(where: {
+            $0.isAvailable(language: manager.currentLanguage, at: now, appVersion: manager.appVersion)
+                && history.eligible($0, completed: count, now: now)
+        }) else { return }
+        Task { @MainActor in
+            // Při výpadku sítě neukazovat automaticky prázdný formulář.
+            guard let survey = try? await SurveyAPI.load(offer.id, revision: offer.revision),
+                  UIApplication.shared.applicationState == .active, activeSheet == nil,
+                  !viewModel.isTimerRunning, !viewModel.isCountingDown,
+                  viewModel.completedTimerCount == count, viewModel.pendingSharedLink == nil,
+                  history.eligible(offer, completed: count, now: Date()) else { return }
+            activeSheet = .survey(offer.id, .automatic, survey)
+        }
+    }
+
     func setupViewModel() {
         // Callbacky dřív než `showWhatsNew`, které jeden z nich volá.
         viewModel.onPresentSheet = { present($0) }
-        viewModel.onReviewRequested = { requestReview() }
+        viewModel.onOpenReviewLink = { source in
+            guard let url = URL(string: AppConfig.reviewURL) else { return }
+            Analytics.send(.reviewLinkOpened, parameters: ["source": source.rawValue])
+            openURL(url)
+        }
         viewModel.setModelContext(context)
         viewModel.showWhatsNew()
     }

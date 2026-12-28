@@ -46,6 +46,18 @@ enum AnalyticsSignal: String {
     // Aplikace
     case externalLinkOpened = "link.opened"
     case whatsNewShown = "whatsnew.shown"
+    case reviewLinkOpened = "review.link_opened"
+    case surveyShown = "survey.shown"
+    case surveyAnswered = "survey.answered"
+    case surveyDismissed = "survey.dismissed"
+    case surveySubmitted = "survey.submitted"
+    case surveyFailed = "survey.failed"
+    case surveyRateTapped = "survey.rate_tapped"
+    case feedbackFormShown = "feedback.form_shown"
+    case feedbackDismissed = "feedback.dismissed"
+    case feedbackSending = "feedback.sending"
+    case feedbackSent = "feedback.sent"
+    case feedbackFailed = "feedback.failed"
     case reviewRequested = "review.requested"
 
     // Vzdálený obsah (API)
@@ -98,6 +110,12 @@ enum TimerSelectionScreen: String {
     case favourites
     case search
     case settings
+}
+
+extension PresentationSource {
+    func feedbackParameters(count: Int) -> [String: String] {
+        ["completed_count": String(count), "source": rawValue]
+    }
 }
 
 enum Analytics {

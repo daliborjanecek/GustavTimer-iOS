@@ -160,7 +160,7 @@ private struct RemoteBannerCard: View {
     private func open() {
         Analytics.send(.externalLinkOpened, parameters: Analytics.bannerOpenedParameters(
             source: "remote", id: item.banner.id, name: item.banner.name, type: item.banner.type?.rawValue))
-        AppLinkRouter.open(item.banner.url)
+        AppLinkRouter.open(item.banner.url, source: .banner)
     }
 }
 

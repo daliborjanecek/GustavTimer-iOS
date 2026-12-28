@@ -27,6 +27,7 @@ struct AppConfig {
 //    static let youtubeURL: String = "https://www.youtube.com/@Gustavtraining"
     /// Vzdáleně spravované bannery, odkazy a pozadí – viz `RemoteContentManager`.
     static let remoteContentURL = URL(string: "https://www.gustavtraining.com/wp-json/gustav-timer/v1/content")!
+    static let feedbackURL = remoteContentURL.deletingLastPathComponent().appendingPathComponent("feedback")
     /// Domény, ze kterých smí vzdálený obsah stahovat obrázky. Plugin je
     /// servíruje z `wp-content/uploads` na téže doméně. Obrázek odjinud
     /// konfiguraci zneplatní – viz `RemoteContentPolicy`.
