@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import StoreKit
 import SwiftData
 import TelemetryDeck
 
@@ -18,6 +17,7 @@ enum AppSheet: Identifiable, Hashable {
     case onboarding
     case whatsNew
     case feedback(PresentationSource)
+    case survey(Int, PresentationSource, Survey?)
 
     var id: Self { self }
 }
@@ -26,14 +26,12 @@ struct ContentView: View {
     @Environment(\.modelContext) var context
     @Environment(\.scenePhase) private var scenePhase
     
-    @Environment(\.requestReview) private var requestReview
-    @State private var pendingReview: (count: Int, source: PresentationSource)?
     @State private var activeSheet: AppSheet?
     @AppStorage(AppPreferences.Key.lastOnboardingVersion) private var lastOnboardingVersion: Int = 0
 
     var body: some View {
         TimerView(activeSheet: $activeSheet)
-            .sheet(item: $activeSheet, onDismiss: requestPendingReview) { sheet in
+            .sheet(item: $activeSheet) { sheet in
                 switch sheet {
                 case .settings:
                     SettingsView(context: context)
@@ -41,10 +39,9 @@ struct ContentView: View {
                         // formuláře, na iPhonu se nic nemění.
                         .presentationSizing(.form)
                 case .feedback(let source):
-                    AppFeedbackView(source: source) { count in
-                        pendingReview = (count, source)
-                    }
-                    .presentationDetents([.medium, .large])
+                    AppFeedbackView(source: source)
+                case .survey(let id, let source, let loaded):
+                    SurveyView(id: id, source: source, loaded: loaded)
                 case .onboarding, .whatsNew:
                     OnboardingView()
                 }
@@ -66,15 +63,6 @@ struct ContentView: View {
             }
     }
     
-    // StoreKit až po dokončení animace zavření otázky.
-    private func requestPendingReview() {
-        guard let review = pendingReview else { return }
-        pendingReview = nil
-        guard scenePhase == .active, activeSheet == nil else { return }
-        Analytics.send(.reviewRequested, parameters: review.source.feedbackParameters(count: review.count))
-        requestReview()
-    }
-
     private func initializeDataIfNeeded() {
         TimerData.mainTimer(in: context)
         FavouriteTimers.linkLegacySource(in: context)

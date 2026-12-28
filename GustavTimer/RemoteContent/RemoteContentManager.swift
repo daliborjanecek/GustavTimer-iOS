@@ -114,19 +114,26 @@ final class RemoteContentManager: ObservableObject {
 
     var currentLanguage: String { language() }
 
+    private func surveyIsAvailable(_ url: URL) -> Bool {
+        guard case .survey(let id) = SharedTimerLink.route(url: url) else { return true }
+        return config?.surveys.contains {
+            $0.id == id && $0.isAvailable(language: currentLanguage, at: referenceDate, appVersion: appVersion)
+        } == true
+    }
+
     /// Bannery platné teď, v pořadí z API, jen s připraveným obrázkem
     /// a s odkazem, který tahle verze umí otevřít.
     var banners: [RemoteBannerItem] {
         guard let config else { return [] }
         return config.banners
-            .filter { $0.isAvailable(language: currentLanguage, at: referenceDate, appVersion: appVersion) && $0.isSupported }
+            .filter { $0.isAvailable(language: currentLanguage, at: referenceDate, appVersion: appVersion) && $0.isSupported && surveyIsAvailable($0.url) }
             .compactMap { banner in image(for: banner.imageUrl).map { RemoteBannerItem(banner: banner, image: $0) } }
     }
 
     /// Odkazy platné teď, v pořadí z API, jen ty, které tahle verze smí otevřít.
     var links: [RemoteLink] {
         guard let config else { return [] }
-        return config.links.filter { $0.isAvailable(language: currentLanguage, at: referenceDate, appVersion: appVersion) && $0.isSupported }
+        return config.links.filter { $0.isAvailable(language: currentLanguage, at: referenceDate, appVersion: appVersion) && $0.isSupported && surveyIsAvailable($0.url) }
     }
 
     /// Pozadí platná teď, v pořadí z API, jen s připraveným obrázkem.

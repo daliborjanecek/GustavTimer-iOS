@@ -99,7 +99,7 @@ struct SettingsView: View {
                 openPendingScreen()
             }
             .navigationDestination(for: AppScreen.self) { screen in
-                // Hodnocení otevírá TimerViewModel jako samostatný sheet.
+                // Hodnocení a formulář zpracuje přímo TimerViewModel.
                 if screen == .background {
                     BackgroundSelectorView()
                 }

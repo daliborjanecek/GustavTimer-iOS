@@ -2,30 +2,26 @@ import SwiftUI
 
 struct AppFeedbackView: View {
     let source: PresentationSource
-    let onReview: (Int) -> Void
 
     @Environment(\.dismiss) private var dismiss
     @AppStorage(AppPreferences.Key.completedTimerCount) private var completedCount = 0
-    @State private var step: Step = .question
+    @State private var step: Step = .form
     @State private var message = ""
     @State private var sending = false
     @State private var failure: AppFeedback.Failure?
     @FocusState private var focused: Bool
 
     private enum Step {
-        case question, form, sent, review
+        case form, sent
     }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 20) {
-                    switch step {
-                    case .question, .review:
-                        question
-                    case .form:
+                    if step == .form {
                         form
-                    case .sent:
+                    } else {
                         Image(systemName: "checkmark.circle.fill")
                             .font(.largeTitle)
                             .foregroundStyle(.green)
@@ -47,35 +43,10 @@ struct AppFeedbackView: View {
             }
         }
         .interactiveDismissDisabled(sending)
-        .onAppear { track(.feedbackPromptShown) }
         .onDisappear {
-            if step == .question || step == .form {
-                track(.feedbackDismissed, ["step": step == .question ? "question" : "form"])
+            if step == .form {
+                track(.feedbackDismissed)
             }
-        }
-    }
-
-    private var question: some View {
-        Group {
-            Text("REVIEW_QUESTION").font(.title2.bold())
-            HStack(spacing: 16) {
-                Button {
-                    track(.feedbackAnswered, ["answer": "yes"])
-                    step = .review
-                    onReview(completedCount)
-                    dismiss()
-                } label: {
-                    Text("REVIEW_YES").frame(maxWidth: .infinity)
-                }
-                Button {
-                    track(.feedbackAnswered, ["answer": "no"])
-                    step = .form
-                } label: {
-                    Text("REVIEW_NO").frame(maxWidth: .infinity)
-                }
-            }
-            .buttonStyle(.bordered)
-            Button("REVIEW_LATER") { dismiss() }
         }
     }
 

@@ -549,14 +549,17 @@ gustavtimerapp://timer?60&30&60&30                (minimalistický → Kolo 1..4
 gustavtimerapp://timer?Sprint=20&Rest=10          (smyčka, rounds chybí → -1)
 gustavtimerapp://whatsnew
 gustavtimerapp://settings/background              (otevře nastavení → Výběr pozadí)
-gustavtimerapp://settings/review                  (otevře otázku spokojenosti)
+gustavtimerapp://settings/review                  (otevře psaní recenze v App Storu)
+gustavtimerapp://settings/feedback                (otevře soukromou zprávu)
+gustavtimerapp://survey/123                       (otevře dotazník 123)
 ```
 
 ### Odkazy na obrazovky
 
 `gustavtimerapp://settings/<obrazovka>` rozpozná cíle z výčtu `AppScreen` (`Shared/SharedTimerLink.swift`). Funguje z odkazu v nastavení, z banneru i zvenku.
 
-- `review` otevře rovnou stejný sheet jako po tréninku (sekce 12). Počet dokončených tréninků se nemění. V administraci Gustav → Odkazy vyber **Cíl odkazu → Hodnocení aplikace**, u banneru vyber typ `app` a stejnou obrazovku.
+- `review` vede přímo do App Storu přes `AppConfig.reviewURL`.
+- `feedback` otevře formulář pro zprávu týmu.
 - `background` otevře Výběr pozadí v nastavení. Postup je následující.
 
 1. `SharedTimerLink.route` → `.screen(AppScreen)`, `TimerViewModel.handleDeepLink` → `AppNavigator.shared.open(screen)`.
@@ -583,14 +586,14 @@ Nová obrazovka = nový `case` v `AppScreen`, obsluha v `TimerViewModel` nebo v 
 
 ---
 
-## 12 · Hodnocení v App Store
+## 12 · Hodnocení, soukromé zprávy a dotazníky
 
-- `TimerViewModel` počítá dokončené timery v `@AppStorage("completedTimerCount")`.
-- Po každém **5.** dokončeném timeru (`AppConfig.reviewPromptInterval`) se za 1,5 s nabídne otázka „Líbí se ti Gustav Timer?“. Pokud už běží další trénink, aplikace není aktivní nebo má otevřený jiný sheet či dotaz na načtení timeru, nabídku přeskočí.
-- **Ano** zavře otázku a po zavření požádá StoreKit o hodnocení. iOS rozhoduje o zobrazení, aplikace se výsledek nedozví.
-- **Ne** otevře soukromý formulář. Až po volbě Odeslat odejde zpráva (1–1 000 znaků Unicode) jako JSON `{"message":"…"}` na `POST /wp-json/gustav-timer/v1/feedback` (plugin Gustav od 1.9.0). Potvrzení vyžaduje HTTP 201 a `{"saved":true}`. Při chybě zůstane text ve formuláři. TelemetryDeck text nedostává.
-- **Teď ne** nebo zavření gestem dotaz ukončí.
-- Odkaz „Hodnotit" v Settings vede na `AppConfig.reviewURL` (přímo write-review).
+- Po každém pátém dokončení (`AppConfig.reviewPromptInterval`) požádá `TimerView` po 1,5 s přímo StoreKit o nativní hodnocení. Pokud už běží další trénink, aplikace není aktivní nebo má otevřený jiný sheet či dotaz na načtení timeru, nabídku přeskočí. Zobrazení řídí systém. Aplikace se výsledek nedozví.
+- Soukromá zpráva (1 až 1 000 znaků) odejde na `POST /wp-json/gustav-timer/v1/feedback` až po stisku Odeslat. Při chybě zůstane text ve formuláři.
+- Dotazníky spravuje plugin Gustav od 1.10.0. Z volitelného indexu `surveys` v `/content` se podle jazyka, verze a platnosti vybírají dostupné dotazníky. V banneru a v sekci Více je můžete otevřít ručně přes `gustavtimerapp://survey/<id>`.
+- Automaticky se dotazník nabídne jen po jiném než pátém tréninku, pokud splňuje minimum dokončení a instalace je v náhodném vzorku. Každé ID se automaticky zobrazí nejvýše jednou, rozestup mezi automatickými dotazníky je 60 dní. `SurveyHistory` uchovává místně los, zobrazení a odeslání. Ruční otevření těmito limity neprochází.
+- Při otevření se načte aktuální formulář z `GET /surveys/{id}`. Otázky mohou být povinné nebo podmíněné předchozí volbou. Skryté odpovědi se při změně větve odstraní. Aplikace ohlásí zobrazení přes `POST /surveys/{id}/shown` a odpovědi odešle na `POST /surveys/{id}/responses`. Odesílá se i revize, jazyk, zdroj a verze aplikace.
+- Pouze pokud správce zapne `allowRating`, po úspěšném odeslání uvidí všichni stejný dobrovolný odkaz na psaní recenze. Tento odkaz a odpovědi neovlivní automatické hodnocení.
 
 ---
 
@@ -611,16 +614,21 @@ Trychtýř: `timer.started` (`is_resume=false`) → `timer.completed`, nebo `tim
 | `timer.started` | Každé spuštění, i po pauze | *nastavení*, `input` (`button` / `tap` / `landscape_tap`), `is_resume`, `timer_origin` (`preset` / `favourite` / `link` / `custom`), u presetu `preset` |
 | `timer.completed` | Trénink doběhl | *nastavení*, `completed_count`, `timer_origin`, `preset`; `floatValue` = reálná doba od prvního startu včetně pauz (s). Navíc `TelemetryDeck.coreFeatureUsed("timer_completed")` |
 | `timer.stopped` | Rozběhnutý trénink skončil dřív, než doběhl | *nastavení*, `reason` (`reset` / `settings` / `link` / `app_closed`), `round`, `elapsed` (skupina), `progress_pct` (po 10 %, `loop`), `timer_origin`, `preset`; `floatValue` = odcvičené sekundy |
-| `feedback.prompt_shown` | Zobrazení otázky | `source`, `completed_count` |
-| `feedback.answered` | Odpověď | `source`, `completed_count`, `answer` (`yes` / `no`) |
+| `survey.shown` | Zobrazení dotazníku | `source`, `survey_id` |
+| `survey.answered` | Výběr možnosti | `source`, `survey_id`, `question_id`, `answer` (kód volby) |
+| `survey.dismissed` | Zavření bez odeslání | `source`, `survey_id` |
+| `survey.submitted` | Potvrzené uložení | `source`, `survey_id`, `has_comment` |
+| `survey.failed` | Chyba načtení či odeslání | `source`, `survey_id`, `phase`, `reason` |
+| `survey.rate_tapped` | Dobrovolný přechod do App Storu | `source`, `survey_id` |
 | `feedback.form_shown` | Zobrazení formuláře | `source`, `completed_count` |
-| `feedback.dismissed` | Zavření bez dokončení | `source`, `completed_count`, `step` (`question` / `form`) |
+| `feedback.dismissed` | Zavření bez dokončení | `source`, `completed_count` |
 | `feedback.sending` | Každý pokus o odeslání | `source`, `completed_count` |
 | `feedback.sent` | API potvrdilo uložení | `source`, `completed_count` |
 | `feedback.failed` | Neúspěšný pokus | `source`, `completed_count`, `reason` (`network` / `rejected` / `rate_limited` / `server`) |
-| `review.requested` | Volání StoreKitu po odpovědi Ano | `source`, `completed_count` |
+| `review.requested` | Volání StoreKitu po každém pátém tréninku | `completed_count` |
+| `review.link_opened` | Přímý odkaz na psaní recenze | `source` |
 
-U hodnocení a zpětné vazby má `source` po celý průchod stejnou hodnotu. `automatic` značí dokončení tréninku, `settings` odkaz v sekci Více, `banner` klepnutí na banner a `external` příchod zvenku.
+Volný text se do TelemetryDecku neposílá. U dotazníků a zpětné vazby má `source` po celý průchod stejnou hodnotu. `automatic` značí dokončení tréninku, `settings` odkaz v sekci Více, `banner` klepnutí na banner a `external` příchod zvenku.
 
 **Zavření aplikace:** rozběhnutý trénink se při startu, pauze a odchodu z popředí uloží (`InterruptedWorkoutStore`, klíč `interruptedWorkout`). Když aplikaci zavře uživatel nebo systém, pošle se `timer.stopped` s `reason=app_closed` při dalším spuštění (`WorkoutSessionTracker.reportInterrupted()`). Čas a verze signálu jsou proto z toho dalšího spuštění a postup je poslední uložený, bez času na pozadí. Kdo už aplikaci neotevře, konec neohlásí. Ve smyčce není `timer.stopped` vzdaný trénink, ale běžný konec.
 

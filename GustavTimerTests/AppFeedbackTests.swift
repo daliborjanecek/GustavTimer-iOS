@@ -4,8 +4,8 @@ import Testing
 
 struct AppFeedbackTests {
     @MainActor
-    @Test func reviewLinkPreservesSource() throws {
-        let url = try #require(URL(string: "gustavtimerapp://settings/review"))
+    @Test func feedbackLinkPreservesSource() throws {
+        let url = try #require(URL(string: "gustavtimerapp://settings/feedback"))
         let model = TimerViewModel()
         var sheets: [AppSheet] = []
         model.onPresentSheet = { sheets.append($0) }

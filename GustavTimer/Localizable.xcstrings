@@ -1345,18 +1345,82 @@
         }
       }
     },
-    "REVIEW_QUESTION" : {
+    "SURVEY_RETRY" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Líbí se ti Gustav Timer?"
+            "value" : "Zkusit znovu"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enjoying Gustav Timer?"
+            "value" : "Try again"
+          }
+        }
+      }
+    },
+    "SURVEY_RATE" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohodnotit v App Store"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rate on the App Store"
+          }
+        }
+      }
+    },
+    "SURVEY_INFO" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvězdička označuje povinnou otázku. Odpovědi dostane tým Gustav Timer. Neuváděj prosím osobní údaje."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questions marked * are required. The Gustav Timer team will receive your answers. Please leave out personal details."
+          }
+        }
+      }
+    },
+    "SURVEY_ERROR" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Něco se nepovedlo. Zkontroluj připojení a zkus to znovu."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something went wrong. Check your connection and try again."
+          }
+        }
+      }
+    },
+    "SURVEY_UNAVAILABLE" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dotazník se změnil nebo už není dostupný. Zkus ho otevřít znovu."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This survey has changed or is no longer available. Try reopening it."
           }
         }
       }
@@ -1389,22 +1453,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No"
-          }
-        }
-      }
-    },
-    "REVIEW_LATER" : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Teď ne"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not now"
           }
         }
       }

@@ -60,7 +60,8 @@ class TimerViewModel: ObservableObject {
     @AppStorage(AppPreferences.Key.whatsNewVersion) var whatsNewVersion: Int = 0
 
     // MARK: - Review prompt
-    @Published private(set) var feedbackPromptPulse = 0
+    @Published private(set) var postWorkoutCount = 0
+    var onOpenReviewLink: ((PresentationSource) -> Void)?
 
     // MARK: - Soukromé vlastnosti
     private var modelContext: ModelContext?
@@ -228,12 +229,11 @@ class TimerViewModel: ObservableObject {
             TelemetryDeck.coreFeatureUsed(featureName: "timer_completed")
         }
 
-        guard completedTimerCount % AppConfig.reviewPromptInterval == 0 else { return }
         let count = completedTimerCount
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
             guard let self, self.completedTimerCount == count,
                   !self.isTimerRunning, !self.isCountingDown else { return }
-            self.feedbackPromptPulse += 1
+            self.postWorkoutCount = count
         }
     }
 
@@ -263,8 +263,11 @@ class TimerViewModel: ObservableObject {
         case .whatsNew:
             onPresentSheet?(.whatsNew)
         case .screen(.review):
-            // Vlastní sheet stejně jako po dokončení tréninku.
+            onOpenReviewLink?(source)
+        case .screen(.feedback):
             onPresentSheet?(.feedback(source))
+        case .survey(let id):
+            onPresentSheet?(.survey(id, source, nil))
         case .screen(let screen):
             // Nastavení otevře TimerView, obrazovku v něm SettingsView.
             AppNavigator.shared.open(screen)

@@ -42,9 +42,10 @@ struct RemoteContentConfig: Decodable, Equatable {
     let banners: [RemoteBanner]
     let links: [RemoteLink]
     let backgrounds: [RemoteBackground]
+    let surveys: [SurveyOffer]
 
     private enum CodingKeys: String, CodingKey {
-        case schemaVersion, generatedAt, banners, links, backgrounds
+        case schemaVersion, generatedAt, banners, links, backgrounds, surveys
     }
 
     init(schemaVersion: Int, generatedAt: Date?, banners: [RemoteBanner], links: [RemoteLink], backgrounds: [RemoteBackground]) {
@@ -53,6 +54,7 @@ struct RemoteContentConfig: Decodable, Equatable {
         self.banners = banners
         self.links = links
         self.backgrounds = backgrounds
+        self.surveys = []
     }
 
     init(from decoder: Decoder) throws {
@@ -63,6 +65,8 @@ struct RemoteContentConfig: Decodable, Equatable {
         banners = try container.decode([RemoteBanner].self, forKey: .banners)
         links = try container.decode([RemoteLink].self, forKey: .links)
         backgrounds = try container.decode([RemoteBackground].self, forKey: .backgrounds)
+        // Volitelná kolekce nesmí při změně formátu zneplatnit bannery a pozadí.
+        surveys = (try? container.decode([SurveyOffer].self, forKey: .surveys)) ?? []
     }
 }
 
@@ -76,7 +80,6 @@ enum RemoteBannerType: String, CaseIterable {
 
 /// Společné vlastnosti položek, které se filtrují podle jazyka a platnosti.
 protocol RemoteContentItem {
-    var id: String { get }
     /// Dvoupísmenný kód (`cs`, `en`), `nil` = pro všechny jazyky.
     var language: String? { get }
     var startAt: Date? { get }
@@ -537,6 +540,7 @@ extension RemoteContentConfig {
         let items = (banners as [any RemoteContentItem])
             + (links as [any RemoteContentItem])
             + (backgrounds as [any RemoteContentItem])
+            + (surveys as [any RemoteContentItem])
         let moments = items.flatMap { item -> [Date] in
             // Konec je včetně – položka zmizí až vteřinu po něm.
             [item.startAt, item.endAt.map { $0.addingTimeInterval(1) }].compactMap { $0 }

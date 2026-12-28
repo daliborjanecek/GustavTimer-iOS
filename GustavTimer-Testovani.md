@@ -229,17 +229,15 @@ Aplikace jede vždy z uložené konfigurace, síť jen na pozadí aktualizuje.
 
 ## 6 · Ostatní
 
-### Hodnocení a zpětná vazba
+### Hodnocení, dotazníky a zpětná vazba
 
-- [ ] V API nastav cíl Hodnocení aplikace pro odkaz i banner typu app. Po synchronizaci musí oba otevřít stejnou otázku i před prvním tréninkem. Sleduj `source=settings` a `source=banner`.
-- [ ] Zkus `xcrun simctl openurl booted 'gustavtimerapp://settings/review'` a ověř `source=external`. Opakované otevření při psaní zprávy nesmí smazat text. Automatické otevření má `source=automatic`.
+- [ ] Po pátém dokončení počkej 1,5 s. Zkontroluj `review.requested` bez vlastní otázky. V TestFlight se dialog StoreKitu nezobrazuje. Další ihned spuštěný trénink nesmí nic přerušit.
+- [ ] `gustavtimerapp://settings/review` vede do App Storu. `gustavtimerapp://settings/feedback` otevře soukromou zprávu. Prázdný text, mezery a více než 1 000 znaků nelze odeslat.
+- [ ] V testovacím WordPressu aktivuj vzor spokojenosti, použij ho v odkazu i banneru. Ověř obě větve, skrytí textu při změně odpovědi, opakování po chybě a potvrzené uložení ve výsledcích. Zkontroluj `source=settings` a `source=banner`.
+- [ ] Zkus `xcrun simctl openurl booted 'gustavtimerapp://survey/123'` se skutečným ID. Zkontroluj `source=external`. Odkaz na recenzi po odeslání musí pro obě odpovědi respektovat stejnou volbu správce.
+- [ ] Ověř automatické zobrazení při podílu 100 %, minimum dokončení, limit 60 dnů a přednost hodnocení po každém pátém tréninku. Žádný signál nesmí obsahovat text zprávy.
 
-- [ ] Po pátém dokončení počkej 1,5 s. Zkontroluj otázku v češtině i angličtině. Při okamžitém startu dalšího timeru se neukáže.
-- [ ] Ano zavře sheet a vyvolá `review.requested`. V TestFlight se dialog StoreKitu nezobrazuje.
-- [ ] Ne otevře formulář. Prázdný text, mezery a více než 1 000 znaků nelze odeslat.
-- [ ] Bez připojení zůstane text po chybě vyplněný. Po obnovení připojení ověř na testovacím API jediné uložení a poděkování.
-- [ ] Ověř v TelemetryDecku oba průchody i zavření gestem v obou krocích. Žádný signál nesmí obsahovat text zprávy.
-
+### Další kontroly
 
 - [ ] Onboarding (čistá instalace).
 - [ ] Oblíbené: přidat, přejmenovat, smazat, přeřadit, prázdný stav.
